@@ -7,7 +7,7 @@ class CalculateAnguloUseCase {
 
     execute(tipo, valor) {
         const key = String(tipo).toLowerCase();
-        const strategy = this.strategies[key];
+        const strategy = Object.hasOwn(this.strategies, key) ? this.strategies[key] : undefined;
         if (!strategy) {
             throw new Error('Tipo de conversão de ângulo não encontrado');
         }

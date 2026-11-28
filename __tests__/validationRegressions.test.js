@@ -68,3 +68,18 @@ describe('regressões reproduzidas na auditoria funcional de 21/11/2026', () => 
     expect(response.body.data.resultado).toContain(expected);
   });
 });
+
+describe('tipos dinâmicos não alcançam propriedades herdadas de Object.prototype', () => {
+  const app = createApp();
+  test.each([
+    ['/angulo/constructor', { valor: 1 }],
+    ['/angulo/__proto__', { valor: 1 }],
+    ['/angulo/tostring', { valor: 1 }],
+    ['/funcao/constructor', { a: 1, b: 2 }],
+    ['/funcao/__proto__', { a: 1, b: 2 }],
+  ])('%s responde 400 sem detalhes internos', async (endpoint, body) => {
+    const response = await request(app).post(endpoint).send(body).expect(400);
+    expectStandardError(response);
+    expect(response.body.error.message).not.toMatch(/is not a function/);
+  });
+});
