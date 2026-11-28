@@ -1,146 +1,143 @@
+# MathAPI — API de cálculos do CEOS
 
-# Math API (mathApi)
+API REST sem estado que executa os cálculos do **CEOS — Calculadora Universal** (projeto integrador da Fatec
+Cotia). A Web e o aplicativo Android enviam os dados de entrada e recebem o resultado com os valores
+intermediários usados nas explicações.
 
-Breve descrição
-----------------
-API REST para cálculos matemáticos e físicos consumida pelo frontend CEOS. Esta API implementa endpoints para operações como ângulo, área, estatística, dinâmica, energia, cinética, funções, matrizes e mais.
+**Produção:** https://mathapi-ceos.azurewebsites.net/. A raiz responde "API disponível" e a documentação
+interativa fica em [`/docs`](https://mathapi-ceos.azurewebsites.net/docs/).
 
-Principais funcionalidades
--------------------------
-- Endpoints REST organizados por responsabilidade (veja `routes/`).
-- Lógica de negócio em `usecases/` para facilitar testes e manutenção.
-- Testes unitários e de integração em `__tests__/`.
-- Suporte a containerização e deploy via `Docker` / `render.yaml`.
+## Papel no ecossistema CEOS
 
-Colaboradores
--------------
-- Leonardo
-- Mauricio
-- Rhuan
-- Vitor
+| Repositório | Função |
+|---|---|
+| [Ceos](https://github.com/RHU4N/Ceos) | Web (React). Chama esta API diretamente |
+| [CeosApp](https://github.com/RHU4N/CeosApp) | Android (Expo). Chama esta API diretamente |
+| [LoginAPICeos](https://github.com/RHU4N/LoginAPICeos) | Contas, histórico, favoritos, funções personalizadas e IoT |
+| **MathAPI (este)** | Cálculos de Matemática, Física e Química |
+| [ceos-mensageria](https://github.com/RHU4N/ceos-mensageria) | Ingestão IoT |
 
-URL pública (opcional)
----------------------
-[SWAGGER](https://mathapi.onrender.com/docs)
+A MathAPI não guarda dados nem exige login. O histórico do usuário é gravado pelos clientes na LoginAPICeos.
 
-Tecnologias utilizadas
-----------------------
-- Node.js
-- Express
-- JavaScript (ES6+)
-- Testes: Jest + Supertest (quando aplicável)
-- Docker (Dockerfile incluído)
+## Categorias e endpoints
 
-Estrutura relevante
--------------------
-- `controllers/` — controllers Express que recebem requisições.
-- `usecases/` — lógica de cálculo/negócio (Clean Architecture).
-- `infrastructure/repositories/` — adaptadores para persistência, se necessário.
-- `routes/` — definição das rotas e versões da API.
-- `__tests__/` — testes unitários e de integração.
+Todas as rotas de cálculo usam `POST` com corpo JSON.
 
-Executando localmente
----------------------
-1. Instale dependências:
+| Categoria (calculadora) | Endpoints |
+|---|---|
+| Função | `/funcao/linear` (`a`, `b`, `x` opcional), `/funcao/quadratica` (`a`, `b`, `c`) |
+| Matrizes | `/matriz/{soma\|adicao\|subtracao\|multiplicacao}` (`a`, `b`) |
+| Análise Combinatória | `/analise/{fatorial\|combinacao\|arranjo\|arranjorep}` (`n`, `k`) |
+| Estatística | `/estatistica/{media\|mediana\|moda}` (`valores`) |
+| Matemática Financeira | `/financeiro/variacao`, `/financeiro/variacao-percentual`, `/financeiro/juros/simples`, `/financeiro/juros/compostos` |
+| Cinemática | `/cinetica/velocidade`, `/cinetica/aceleracao`, `/cinetica/mru`, `/cinetica/mruv/posicao`, `/cinetica/mruv/velocidade`, `/cinetica/torricelli`, `/cinetica/mcu/velocidade-angular`, `/cinetica/mcu/velocidade-linear`, `/cinetica/lancamento-obliquo/{velocidade,alcance,altura-maxima,tempo-voo}` |
+| Dinâmica | `/dinamica/forca-resultante`, `/dinamica/peso`, `/dinamica/forca-atrito`, `/dinamica/forca-elastica` |
+| Energia | `/energia/trabalho`, `/energia/cinetica`, `/energia/potencial-gravitacional`, `/energia/potencial-elastica`, `/energia/potencia` |
+| Ponto de Orvalho | `/termologia/ponto-de-orvalho` (`temperatura`, `umidadeRelativa`; aceita `origem: "iot"`) |
+| Soluções | `/solucoes/{concentracao-comum,molaridade,molalidade,fracao-molar,densidade}` |
+| Estequiometria | `/estequiometria/{balanceamento,massa-molar,conversao,proporcao-molar,massa-teorica,reagente-limitante}` |
+| Termoquímica | `/termoquimica/{calor-sensivel,variacao-temperatura,entalpia-reacao,entalpia-formacao,classificar-processo}` |
+| Auxiliares | `/angulo/{grauspararadianos,radianosparagraus}`, `/area/:forma`, `/perimetro/{quadrado,retangulo}`, `/volume/{cubo,paralelepipedo}` |
 
-```cmd
-cd mathApi
-npm install
+Os campos de cada rota estão na documentação [`/docs`](https://mathapi-ceos.azurewebsites.net/docs/) e na
+coleção [postman/math.postman_collection.json](postman/math.postman_collection.json).
+
+Exemplo:
+
+```bash
+curl -X POST https://mathapi-ceos.azurewebsites.net/funcao/linear \
+  -H "Content-Type: application/json" -d '{"a": 2, "b": 3, "x": 5}'
 ```
 
-2. Inicie em desenvolvimento (exemplo com nodemon):
+## Validação e formato das respostas
 
-```cmd
-npx nodemon index.js
+- Os campos numéricos passam por `assertFiniteNumber`, `assertPositiveNumber` e `assertNonNegativeNumber`, em
+  `utils/calculationHelpers.js`. Texto em campo numérico, campo ausente, divisão por zero (por exemplo, Δt = 0,
+  volume 0), umidade fora de 0–100 %, fórmula química inválida e matrizes incompatíveis retornam **400**, nunca
+  `Infinity` ou `NaN`.
+- Sucesso: `{ "success": true, "data": ... }`.
+- Erro: `{ "success": false, "error": { "code", "message", "statusCode" } }`. É o mesmo envelope da
+  LoginAPICeos, e os clientes exibem diretamente a `message`.
+- Corpo JSON malformado responde `400 INVALID_JSON`, sem detalhes do parser. Rota inexistente responde `404` em
+  JSON.
+
+## Tecnologias
+
+- Node.js 24 (ver `.nvmrc`) e Express 5
+- Swagger UI (`swagger-ui-express`)
+- Jest, Supertest, Newman e k6
+- Docker; deploy no Azure App Service via GitHub Actions
+
+## Estrutura de pastas
+
+```text
+app.js               composição da aplicação (rotas, middlewares e Swagger)
+index.js             inicialização do servidor (porta 8080 por padrão)
+routes/              rotas por área
+controllers/         controllers Express
+domain/              entidades e casos de uso (Clean Architecture)
+infrastructure/      repositórios
+utils/               validação, envelopes de resposta e tratamento de erros
+swagger/             especificação OpenAPI
+__tests__/, tests/   testes Jest e scripts de desempenho (k6)
+postman/             coleção usada pelo Newman no CI
 ```
 
-ou
+## Execução local
 
-```cmd
-node index.js
+```bash
+git clone https://github.com/RHU4N/MathAPI.git
+cd MathAPI
+npm ci
+npm start              # http://localhost:8080 (altere com a variável PORT)
 ```
 
-3. Executar testes:
+A API não precisa de banco de dados nem de segredos; o [`.env.example`](.env.example) contém apenas `PORT`.
 
-```cmd
-npm test
+## Testes
+
+```bash
+npm test               # Jest + Supertest
 ```
 
-Porta padrão
-------------
-Por padrão esta API inicia na porta `8081` (ver `index.js`). Altere via variável de ambiente se necessário.
+Em 28/11/2026, os 195 testes Jest passaram.
 
-Endpoints principais (exemplos)
------------------------------
-Veja `routes/` para a lista completa; abaixo seguem exemplos de uso para as rotas mais comuns.
+Workflows ativos no GitHub Actions:
 
-1) Ângulo
+| Workflow | O que faz |
+|---|---|
+| `CI - mathAPI` | Testes, Newman e testes de infraestrutura |
+| `Docker smoke` | Build e smoke da imagem Docker |
+| `Performance - mathApi (k6 benchmark)` | Benchmark de desempenho |
+| `Security - npm audit (mathApi)`, `Security - Snyk (mathApi)` | Auditoria de dependências |
+| `CodeQL - Analysis (mathApi)` | Análise estática de segurança |
+| `Build and deploy Node.js app to Azure Web App - mathapi-ceos` | Deploy na Azure |
 
-- POST /angulo/:tipo
-  - Exemplos de `:tipo`: `grauspararadianos`, `radianosparagraus`.
-  - Body (exemplo):
+## Deploy
 
-```json
-{ "valor": 180 }
-```
+O push na branch `master` publica no **Azure App Service** `mathapi-ceos`.
 
-Resposta esperada (exemplo):
+`render.yaml` e a URL `mathapi.onrender.com` são do deploy anterior no Render (histórico) e não são mais usados
+pelos clientes.
 
-```json
-{ "resultado": 3.141592653589793 }
-```
+## Limitações conhecidas
 
-2) Estatística
+- `routes/fisicaNuclearRoutes.js` e `controllers/fisicaNuclear.js` são marcadores vazios e não estão montados:
+  não há calculadora de Física Nuclear.
+- Não há rota `/health` dedicada; a raiz `/` cumpre esse papel.
 
-- POST /estatistica/:tipo
-  - Exemplos de `:tipo`: `media`, `mediana`, `desvio`.
-  - Body (exemplo):
+## Equipe
 
-```json
-{ "valores": [1, 2, 3, 4, 5] }
-```
+Projeto Integrador VI — Fatec Cotia:
 
-Resposta esperada (exemplo):
+- Leonardo Torres
+- Maurício Maia
+- Rhuan Silva
+- Vitor Bastos
 
-```json
-{ "resultado": 3 }
-```
+Outras contribuições estão no
+[histórico de contribuidores](https://github.com/RHU4N/MathAPI/graphs/contributors).
 
-3) Funções / Equações
+## Licença
 
-- POST /funcao/:tipo
-  - Exemplos de `:tipo`: `linear`, `quadratica`.
-  - Body (exemplo função linear):
-
-```json
-{ "a": 2, "b": 3, "x": 4 }
-```
-
-Resposta esperada (exemplo):
-
-```json
-{ "resultado": 11 }
-```
-
-4) Outras rotas
-
-- Área / Volume / Perímetro: `POST /area/:forma`, `POST /volume/:forma`, `POST /perimetro/:forma` (veja `routes/` para formatos aceitos).
-- Matrizes: `POST /matriz/soma`, `POST /matriz/multiplica` (exemplos em `postman/`).
-
-Coleções e testes automatizados
---------------------------------
-- Postman collection: `postman/math.postman_collection.json` (útil para testes manuais e CI via Newman).
-- Scripts de performance: `tests/perf/k6_test.js` para testes de carga/smoke.
-
-CI / Deploy
-----------
-- Workflows GitHub Actions (CI) e scripts de segurança (Snyk) podem estar configurados em `.github/workflows/`.
-- `render.yaml` e `Dockerfile` estão incluídos para deploy no Render ou containerização.
-
-Observações finais
-------------------
-- Atualize `Colaboradores` se houver mudanças na equipe.
-- Preencha `URL pública` quando a API estiver publicada externamente.
-- Para documentação automática, verifique se existe um Swagger/OpenAPI em `swagger/`.
-
-    
+Este repositório não declara licença. Todos os direitos estão reservados aos autores.
