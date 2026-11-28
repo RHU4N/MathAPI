@@ -4,7 +4,7 @@ try {
   // optional dependency
   swaggerUi = require('swagger-ui-express');
   ({ swaggerSpec } = require('./swaggerConfig'));
-} catch (err) {
+} catch {
   // if swagger packages aren't installed, fallback to noop
   swaggerUi = null;
 }

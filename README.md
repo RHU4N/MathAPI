@@ -53,7 +53,7 @@ curl -X POST https://mathapi-ceos.azurewebsites.net/funcao/linear \
 
 - Os campos numéricos passam por `assertFiniteNumber`, `assertPositiveNumber` e `assertNonNegativeNumber`, em
   `utils/calculationHelpers.js`. Texto em campo numérico, campo ausente, divisão por zero (por exemplo, Δt = 0,
-  volume 0), umidade fora de 0–100 %, fórmula química inválida e matrizes incompatíveis retornam **400**, nunca
+  volume 0), umidade fora de 0–100 %, fórmula química inválida, matrizes incompatíveis ou irregulares (linhas de tamanhos diferentes) e elementos não numéricos retornam **400**, nunca
   `Infinity` ou `NaN`.
 - Sucesso: `{ "success": true, "data": ... }`.
 - Erro: `{ "success": false, "error": { "code", "message", "statusCode" } }`. É o mesmo envelope da
@@ -65,7 +65,7 @@ curl -X POST https://mathapi-ceos.azurewebsites.net/funcao/linear \
 
 - Node.js 24 (ver `.nvmrc`) e Express 5
 - Swagger UI (`swagger-ui-express`)
-- Jest, Supertest, Newman e k6
+- ESLint 9, Jest, Supertest, Newman e k6
 - Docker; deploy no Azure App Service via GitHub Actions
 
 ## Estrutura de pastas
@@ -97,16 +97,17 @@ A API não precisa de banco de dados nem de segredos; o [`.env.example`](.env.ex
 ## Testes
 
 ```bash
+npm run lint           # ESLint 9 (regras recomendadas; eslint.config.cjs)
 npm test               # Jest + Supertest
 ```
 
-Em 28/11/2026, os 195 testes Jest passaram.
+Em 28/11/2026: lint sem erros e 204 testes Jest aprovados.
 
 Workflows ativos no GitHub Actions:
 
 | Workflow | O que faz |
 |---|---|
-| `CI - mathAPI` | Testes, Newman e testes de infraestrutura |
+| `CI - mathAPI` | Lint, testes, Newman e testes de infraestrutura |
 | `Docker smoke` | Build e smoke da imagem Docker |
 | `Performance - mathApi (k6 benchmark)` | Benchmark de desempenho |
 | `Security - npm audit (mathApi)`, `Security - Snyk (mathApi)` | Auditoria de dependências |

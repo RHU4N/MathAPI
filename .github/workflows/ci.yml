@@ -18,6 +18,8 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci --no-audit --no-fund
+      - name: Lint (ESLint)
+        run: npm run lint
       - name: Run unit and HTTP contract tests
         run: npm test -- --runInBand
 
