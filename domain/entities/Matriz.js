@@ -13,7 +13,15 @@ class Matriz {
             throw new Error('Cada linha da matriz deve ser um array.');
         }
 
-        const tamanhoValido = (matriz) => matriz.every((linha) => linha.length === colunasA || linha.length === colunasB);
+        // Matrizes irregulares (linhas com tamanhos diferentes) geravam null no resultado.
+        if (!colunasA || !colunasB || a.some((linha) => linha.length !== colunasA) || b.some((linha) => linha.length !== colunasB)) {
+            throw new Error('Todas as linhas de cada matriz devem ter o mesmo número de colunas.');
+        }
+
+        // Células vazias continuam valendo 0 (Number('') === 0); só valores não numéricos são recusados.
+        if ([...a, ...b].some((linha) => linha.some((valor) => !Number.isFinite(Number(valor))))) {
+            throw new Error('Os elementos das matrizes devem ser números.');
+        }
 
         if (operacao === 'soma' || operacao === 'subtracao') {
             if (linhasA !== linhasB || colunasA !== colunasB) {
@@ -45,7 +53,7 @@ class Matriz {
     }
 
     static multiplicacao(a, b) {
-        const { linhasA, colunasA, linhasB, colunasB } = Matriz.validarDimensoes(a, b, 'multiplicacao');
+        const { linhasA, colunasA, colunasB } = Matriz.validarDimensoes(a, b, 'multiplicacao');
 
         const resultado = Array.from({ length: linhasA }, () => Array(colunasB).fill(0));
 

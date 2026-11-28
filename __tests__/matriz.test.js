@@ -53,3 +53,22 @@ describe('Math API - /matriz', () => {
     expect(res.body).toHaveProperty('error');
   });
 });
+
+describe('Math API - /matriz com entradas irregulares', () => {
+  const app = createApp();
+
+  test.each([
+    ['soma com linha curta em A', '/matriz/soma', { a: [[1, 2], [3]], b: [[1, 2], [3, 4]] }, /mesmo número de colunas/],
+    ['multiplicação com linha curta em A', '/matriz/multiplicacao', { a: [[1, 2], [3]], b: [[1], [2]] }, /mesmo número de colunas/],
+    ['soma com elemento não numérico', '/matriz/soma', { a: [[1, 'x']], b: [[1, 2]] }, /devem ser números/],
+  ])('%s responde 400 sem null no resultado', async (_nome, endpoint, body, mensagem) => {
+    const res = await request(app).post(endpoint).send(body).expect(400);
+    expect(res.body.success).toBe(false);
+    expect(res.body.error.message).toMatch(mensagem);
+  });
+
+  test('células vazias continuam valendo 0 (comportamento usado pela Web)', async () => {
+    const res = await request(app).post('/matriz/soma').send({ a: [['', 2]], b: [[1, '']] }).expect(200);
+    expect(res.body.data.matriz).toEqual([[1, 2]]);
+  });
+});
