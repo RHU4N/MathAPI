@@ -7,7 +7,7 @@ class CalculateEstequiometriaUseCase {
 
     execute(action, params = {}) {
         const key = String(action || '').toLowerCase();
-        const strategy = this.strategies[key];
+        const strategy = Object.hasOwn(this.strategies, key) ? this.strategies[key] : undefined;
         if (!strategy) {
             throw new Error('Ação de estequiometria não encontrada');
         }

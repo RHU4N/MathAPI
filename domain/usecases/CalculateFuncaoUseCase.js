@@ -8,7 +8,7 @@ class CalculateFuncaoUseCase {
 
     async execute(tipo, params) {
         const key = String(tipo).toLowerCase();
-        const strategy = this.strategies[key];
+        const strategy = Object.hasOwn(this.strategies, key) ? this.strategies[key] : undefined;
         if (!strategy) {
             throw new Error('Tipo de função não encontrado');
         }
