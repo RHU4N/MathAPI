@@ -31,5 +31,5 @@ done
 test "$ready" = true
 curl -fsS -H 'Content-Type: application/json' -d '{"a":2,"b":3,"x":5}' http://127.0.0.1:$port/funcao/linear -o /tmp/qa-linear.json
 python3 -c 'import json; assert json.load(open("/tmp/qa-linear.json"))["data"]["resultado"] == 13'
-test "$(curl -s -o /tmp/qa-invalid.json -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:$port/funcao/unknown)" = 400
+test "$(curl -s -o /tmp/qa-invalid.json -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:$port/funcao/unknown)" = 404
 echo 'Math: Node 24, non-root, startup and strict numeric/error contracts passed.'
