@@ -1,3 +1,4 @@
+const { sendCalculationError } = require('../utils/calculationHelpers');
 const express = require('express');
 const CalculatePerimetroUseCase = require('../domain/usecases/CalculatePerimetroUseCase');
 const PerimetroRepository = require('../infrastructure/repositories/PerimetroRepository');
@@ -85,7 +86,7 @@ router.post('/:forma', async (req, res) => {
         perimetroRepository.save({ forma, dimensao, perimetro });
         successResponse(res, { forma, perimetro });
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        return sendCalculationError(res, error);
     }
 });
 

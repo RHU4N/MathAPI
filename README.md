@@ -60,6 +60,12 @@ curl -X POST https://mathapi-ceos.azurewebsites.net/funcao/linear \
   LoginAPICeos, e os clientes exibem diretamente a `message`.
 - Corpo JSON malformado responde `400 INVALID_JSON`, sem detalhes do parser. Rota inexistente responde `404` em
   JSON.
+- O status vem do **tipo** do erro (`utils/errors.js`), nunca do texto da mensagem: `ValidationError` → `400`
+  (`VALIDATION_ERROR`), `NotFoundError` → `404` (tipo de cálculo, forma ou ação inexistente, por exemplo
+  `/funcao/cubica`), qualquer outro erro → `500` sem detalhes internos.
+- Um resultado que estoura o ponto flutuante (por exemplo, `a = 1e308`) responde `400` com "O resultado é grande
+  demais...", em vez de `200` com `null`. A verificação fica em `successResponse`.
+- Todos os cálculos usam `POST`: recebem os valores no corpo, não criam nem alteram recursos e respondem `200`.
 
 ## Tecnologias
 
@@ -101,7 +107,8 @@ npm run lint           # ESLint 9 (regras recomendadas; eslint.config.cjs)
 npm test               # Jest + Supertest
 ```
 
-Em 28/11/2026: lint sem erros e 204 testes Jest aprovados.
+Em 04/12/2026: lint sem erros e 258 testes Jest aprovados (inclui varredura de entradas extremas em todos os
+domínios, `__tests__/extremeInputs.test.js`).
 
 Workflows ativos no GitHub Actions:
 

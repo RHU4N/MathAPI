@@ -1,3 +1,4 @@
+const { NotFoundError } = require('../../utils/calculationHelpers');
 const AnaliseComb = require('../entities/AnaliseComb');
 
 class CalculateAnaliseCombUseCase {
@@ -13,7 +14,7 @@ class CalculateAnaliseCombUseCase {
                 case 'arranjorep':
                     return AnaliseComb.arranjoComRepeticao(params.n, params.k);
             default:
-                throw new Error('Tipo de análise combinatória não encontrado');
+                throw new NotFoundError('Tipo de análise combinatória não encontrado');
         }
     }
 }

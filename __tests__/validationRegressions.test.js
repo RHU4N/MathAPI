@@ -77,8 +77,8 @@ describe('tipos dinâmicos não alcançam propriedades herdadas de Object.protot
     ['/angulo/tostring', { valor: 1 }],
     ['/funcao/constructor', { a: 1, b: 2 }],
     ['/funcao/__proto__', { a: 1, b: 2 }],
-  ])('%s responde 400 sem detalhes internos', async (endpoint, body) => {
-    const response = await request(app).post(endpoint).send(body).expect(400);
+  ])('%s responde 404 sem detalhes internos', async (endpoint, body) => {
+    const response = await request(app).post(endpoint).send(body).expect(404);
     expectStandardError(response);
     expect(response.body.error.message).not.toMatch(/is not a function/);
   });

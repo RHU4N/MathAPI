@@ -1,3 +1,4 @@
+const { NotFoundError } = require('../../utils/calculationHelpers');
 const defaultStrategies = require('./strategies/termoquimica');
 
 class CalculateTermoquimicaUseCase {
@@ -9,7 +10,7 @@ class CalculateTermoquimicaUseCase {
         const key = String(action || '').toLowerCase();
         const strategy = Object.hasOwn(this.strategies, key) ? this.strategies[key] : undefined;
         if (!strategy) {
-            throw new Error('Ação de termoquímica não encontrada');
+            throw new NotFoundError('Ação de termoquímica não encontrada');
         }
         return strategy(params);
     }

@@ -1,3 +1,4 @@
+const { NotFoundError } = require('../../utils/calculationHelpers');
 const defaultStrategies = require('./strategies/funcao');
 
 class CalculateFuncaoUseCase {
@@ -10,7 +11,7 @@ class CalculateFuncaoUseCase {
         const key = String(tipo).toLowerCase();
         const strategy = Object.hasOwn(this.strategies, key) ? this.strategies[key] : undefined;
         if (!strategy) {
-            throw new Error('Tipo de função não encontrado');
+            throw new NotFoundError('Tipo de função não encontrado');
         }
         let resultado = strategy(params);
         // Unwrap strategy result objects that hold the numeric value under `value`

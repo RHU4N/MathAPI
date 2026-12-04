@@ -1,3 +1,4 @@
+const { sendCalculationError } = require('../utils/calculationHelpers');
 const express = require('express');
 const CalculateAreaUseCase = require('../domain/usecases/CalculateAreaUseCase');
 const AreaRepository = require('../infrastructure/repositories/AreaRepository');
@@ -162,7 +163,7 @@ router.post('/:forma', async (req, res) => {
         areaRepository.save({ forma, dimensao, area }); // Exemplo de uso do repositório
         successResponse(res, { forma, area });
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        return sendCalculationError(res, error);
     }
 });
 

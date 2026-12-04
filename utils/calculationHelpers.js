@@ -1,15 +1,5 @@
 const successResponse = require('./successResponse');
-
-/**
- * Erro de validação de domínio/entrada que deve ser mapeado para HTTP 400.
- */
-class ValidationError extends Error {
-    constructor(message) {
-        super(message);
-        this.name = 'ValidationError';
-        this.status = 400;
-    }
-}
+const { ValidationError, NotFoundError } = require('./errors');
 
 /**
  * Remove ruídos de ponto flutuante IEEE-754 mantendo até `decimals` casas decimais.
@@ -64,24 +54,51 @@ function assertNonEmptyString(value, name) {
     return value.trim();
 }
 
+const DIMENSOES = ['lado', 'altura', 'largura', 'profundidade', 'basemaior', 'basemenor', 'raio', 'diagonalMaior', 'diagonalMenor', 'base'];
+
 /**
- * Mapeia erros de validação/domínio para respostas HTTP consistentes nos controllers.
+ * Geometria: toda dimensão informada precisa ser um número finito maior que zero.
+ */
+function assertDimensions(dimensao) {
+    if (!dimensao || typeof dimensao !== 'object') {
+        throw new ValidationError('Informe as dimensões no corpo da requisição.');
+    }
+    for (const key of DIMENSOES) {
+        if (dimensao[key] !== undefined && (typeof dimensao[key] !== 'number' || !Number.isFinite(dimensao[key]) || dimensao[key] <= 0)) {
+            throw new ValidationError(`A dimensão "${key}" deve ser um número finito maior que zero.`);
+        }
+    }
+}
+
+/**
+ * Resultado que estoura o ponto flutuante (Infinity) não é devolvido como null.
+ */
+function assertFiniteResult(resultado) {
+    if (typeof resultado === 'number' && !Number.isFinite(resultado)) {
+        throw new ValidationError('O resultado é grande demais para ser representado. Use valores menores.');
+    }
+    return resultado;
+}
+
+/**
+ * Converte um erro em status HTTP pelo tipo, nunca pelo texto da mensagem:
+ * ValidationError -> 400, NotFoundError -> 404, qualquer outro erro -> 500 sem expor detalhes.
  */
 function mapErrorToResponse(error) {
-    const msg = error && error.message ? String(error.message) : 'Erro interno no servidor';
-    const lower = msg.toLowerCase();
-    if (
-        (error && (error.status === 400 || error.name === 'ValidationError')) ||
-        lower.includes('parâmetr') ||
-        lower.includes('obrig') ||
-        lower.includes('deve')
-    ) {
-        return { status: 400, msg };
+    const status = error && Number.isInteger(error.status) && error.status >= 400 && error.status < 500 ? error.status : 500;
+    if (status === 500) {
+        console.error(error && error.stack ? error.stack : error);
+        return { status, msg: 'Erro interno no servidor' };
     }
-    if ((error && error.status === 404) || (lower.includes('não') && lower.includes('encontr'))) {
-        return { status: 404, msg };
-    }
-    return { status: 500, msg: 'Erro interno no servidor' };
+    return { status, msg: String(error.message || 'Requisição inválida') };
+}
+
+/**
+ * Responde um erro de cálculo no formato padrão (o middleware standardizeErrors monta o envelope).
+ */
+function sendCalculationError(res, error) {
+    const { status, msg } = mapErrorToResponse(error);
+    return res.status(status).json({ error: msg });
 }
 
 /**
@@ -96,19 +113,22 @@ function createActionHandler(usecase) {
             const result = await usecase.execute(action, req.body);
             return successResponse(res, result);
         } catch (error) {
-            const { status, msg } = mapErrorToResponse(error);
-            return res.status(status).json({ error: msg });
+            return sendCalculationError(res, error);
         }
     };
 }
 
 module.exports = {
     ValidationError,
+    NotFoundError,
     cleanNumber,
     assertFiniteNumber,
     assertPositiveNumber,
     assertNonNegativeNumber,
     assertNonEmptyString,
+    assertDimensions,
+    assertFiniteResult,
     mapErrorToResponse,
+    sendCalculationError,
     createActionHandler
 };

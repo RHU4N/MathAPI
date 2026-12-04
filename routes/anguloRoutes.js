@@ -1,3 +1,4 @@
+const { sendCalculationError } = require('../utils/calculationHelpers');
 const express = require('express');
 
 // This module exports a factory: (deps) => router
@@ -82,13 +83,13 @@ router.post('/:tipo', async (req, res) => {
         }
         
         if (typeof valor !== 'number') {
-            return res.status(422).json({ error: 'O campo valor deve ser um número.' });
+            return res.status(400).json({ error: 'O campo valor deve ser um número.' });
         }
         const resultado = anguloUseCase.execute(tipo, valor);
         anguloRepository.save({ tipo, valor, resultado });
         successResponse(res, { tipo, resultado });
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        return sendCalculationError(res, error);
     }
 });
 

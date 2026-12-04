@@ -27,7 +27,7 @@ describe('Math API - cobertura de domínios sem suíte dedicada e entradas invá
     });
 
     test('rejeita tipo de estatística inválido ou corpo sem valores', async () => {
-      await request(app).post('/estatistica/desvio').send({ valores: [1, 2, 3] }).expect(400);
+      await request(app).post('/estatistica/desvio').send({ valores: [1, 2, 3] }).expect(404);
       await request(app).post('/estatistica/media').send({}).expect(400);
     });
   });
@@ -51,7 +51,7 @@ describe('Math API - cobertura de domínios sem suíte dedicada e entradas invá
     });
 
     test('rejeita tipo inexistente e corpo ausente em /analise', async () => {
-      await request(app).post('/analise/inexistente').send({ n: 4, k: 2 }).expect(400);
+      await request(app).post('/analise/inexistente').send({ n: 4, k: 2 }).expect(404);
       await request(app).post('/analise/combinacao').send(null).expect(400);
     });
   });
@@ -68,7 +68,7 @@ describe('Math API - cobertura de domínios sem suíte dedicada e entradas invá
     test('rejeita dimensões faltantes e forma desconhecida em /perimetro', async () => {
       await request(app).post('/perimetro/quadrado').send({}).expect(400);
       await request(app).post('/perimetro/retangulo').send({ largura: 5 }).expect(400);
-      await request(app).post('/perimetro/hexagono').send({ lado: 5 }).expect(400);
+      await request(app).post('/perimetro/hexagono').send({ lado: 5 }).expect(404);
     });
 
     test('calcula volume de cubo e paralelepípedo com contrato de sucesso', async () => {
@@ -85,7 +85,7 @@ describe('Math API - cobertura de domínios sem suíte dedicada e entradas invá
     test('rejeita dimensões faltantes e forma desconhecida em /volume', async () => {
       await request(app).post('/volume/cubo').send({}).expect(400);
       await request(app).post('/volume/paralelepipedo').send({ largura: 2, altura: 4 }).expect(400);
-      await request(app).post('/volume/cone').send({ raio: 2, altura: 5 }).expect(400);
+      await request(app).post('/volume/cone').send({ raio: 2, altura: 5 }).expect(404);
     });
   });
 

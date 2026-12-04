@@ -34,14 +34,14 @@ describe('Math API - /funcao', () => {
   });
 
   test('rejects an unsupported function as client input', async () => {
-    const res = await request(app).post('/funcao/inexistente').send({ a: 2, b: 3 }).expect(400);
-    expect(res.body).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR', statusCode: 400 } });
+    const res = await request(app).post('/funcao/inexistente').send({ a: 2, b: 3 }).expect(404);
+    expect(res.body).toMatchObject({ success: false, error: { code: 'NOT_FOUND', statusCode: 404 } });
     expect(res.body.error.message).toMatch(/Tipo/);
   });
 
   test.each(['linear', 'quadratica'])('rejects an invalid x instead of solving %s', async tipo => {
     for (const x of ['5', null, {}, []]) {
-      await request(app).post(`/funcao/${tipo}`).send({ a: 1, b: -3, c: 2, x }).expect(422);
+      await request(app).post(`/funcao/${tipo}`).send({ a: 1, b: -3, c: 2, x }).expect(400);
     }
   });
 

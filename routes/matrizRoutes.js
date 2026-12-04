@@ -1,3 +1,4 @@
+const { sendCalculationError } = require('../utils/calculationHelpers');
 const express = require('express');
 const CalculateMatrizUseCase = require('../domain/usecases/CalculateMatrizUseCase');
 const MatrizRepository = require('../infrastructure/repositories/MatrizRepository');
@@ -82,7 +83,7 @@ router.post('/:operacao', async (req, res) => {
         matrizRepository.save({ operacao, a, b, matriz });
         return successResponse(res, { operacao, matriz });
     } catch (error) {
-        return res.status(400).json({ error: error.message });
+        return sendCalculationError(res, error);
     }
 });
 

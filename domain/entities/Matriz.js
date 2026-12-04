@@ -1,7 +1,8 @@
+const { ValidationError } = require('../../utils/calculationHelpers');
 class Matriz {
     static validarDimensoes(a, b, operacao) {
         if (!Array.isArray(a) || !Array.isArray(b) || !a.length || !b.length) {
-            throw new Error('As matrizes devem ser arrays bidimensionais válidos.');
+            throw new ValidationError('As matrizes devem ser arrays bidimensionais válidos.');
         }
 
         const linhasA = a.length;
@@ -10,27 +11,27 @@ class Matriz {
         const colunasB = Array.isArray(b[0]) ? b[0].length : 0;
 
         if (!a.every((linha) => Array.isArray(linha)) || !b.every((linha) => Array.isArray(linha))) {
-            throw new Error('Cada linha da matriz deve ser um array.');
+            throw new ValidationError('Cada linha da matriz deve ser um array.');
         }
 
         // Matrizes irregulares (linhas com tamanhos diferentes) geravam null no resultado.
         if (!colunasA || !colunasB || a.some((linha) => linha.length !== colunasA) || b.some((linha) => linha.length !== colunasB)) {
-            throw new Error('Todas as linhas de cada matriz devem ter o mesmo número de colunas.');
+            throw new ValidationError('Todas as linhas de cada matriz devem ter o mesmo número de colunas.');
         }
 
         // Células vazias continuam valendo 0 (Number('') === 0); só valores não numéricos são recusados.
         if ([...a, ...b].some((linha) => linha.some((valor) => !Number.isFinite(Number(valor))))) {
-            throw new Error('Os elementos das matrizes devem ser números.');
+            throw new ValidationError('Os elementos das matrizes devem ser números.');
         }
 
         if (operacao === 'soma' || operacao === 'subtracao') {
             if (linhasA !== linhasB || colunasA !== colunasB) {
-                throw new Error('Para soma e subtração, as matrizes devem ter a mesma dimensão.');
+                throw new ValidationError('Para soma e subtração, as matrizes devem ter a mesma dimensão.');
             }
         }
 
         if (operacao === 'multiplicacao' && colunasA !== linhasB) {
-            throw new Error('Para multiplicação, o número de colunas da primeira matriz deve ser igual ao número de linhas da segunda.');
+            throw new ValidationError('Para multiplicação, o número de colunas da primeira matriz deve ser igual ao número de linhas da segunda.');
         }
 
         return { linhasA, colunasA, linhasB, colunasB };
