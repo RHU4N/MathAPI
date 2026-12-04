@@ -1,3 +1,4 @@
+const { NotFoundError } = require('../../utils/calculationHelpers');
 const Matriz = require('../entities/Matriz');
 
 class CalculateMatrizUseCase {
@@ -15,7 +16,7 @@ class CalculateMatrizUseCase {
             case 'multiplicação':
                 return Matriz.multiplicacao(a, b);
             default:
-                throw new Error('Operação de matriz não encontrada');
+                throw new NotFoundError('Operação de matriz não encontrada');
         }
     }
 }

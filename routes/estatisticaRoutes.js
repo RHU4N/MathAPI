@@ -1,3 +1,4 @@
+const { sendCalculationError } = require('../utils/calculationHelpers');
 const express = require('express');
 const CalculateEstatisticaUseCase = require('../domain/usecases/CalculateEstatisticaUseCase');
 const EstatisticaRepository = require('../infrastructure/repositories/EstatisticaRepository');
@@ -83,7 +84,7 @@ router.post('/:tipo', async (req, res) => {
         estatisticaRepository.save({ tipo, valores, resultado });
         successResponse(res, { tipo, resultado });
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        return sendCalculationError(res, error);
     }
 });
 

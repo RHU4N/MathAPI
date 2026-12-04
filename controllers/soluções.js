@@ -1,3 +1,4 @@
+const { ValidationError, mapErrorToResponse } = require('../utils/calculationHelpers');
 const express = require('express');
 const router = express.Router();
 
@@ -8,13 +9,6 @@ const successResponse = require('../utils/successResponse');
 const repo = new SolucoesRepository();
 const usecase = new CalculateSolucoesUseCase(repo);
 
-function mapErrorToResponse(error) {
-    const msg = error && error.message ? String(error.message) : 'Erro interno no servidor';
-    const lower = msg.toLowerCase();
-    if (lower.includes('parâmetr') || lower.includes('obrig') || lower.includes('deve')) return { status: 400, msg };
-    if (lower.includes('não') && lower.includes('encontr')) return { status: 404, msg };
-    return { status: 500, msg: 'Erro interno no servidor' };
-}
 
 const handle = (action) => async (req, res) => {
     try {
@@ -29,7 +23,7 @@ const handle = (action) => async (req, res) => {
         const required = requiredMap[action];
         if (required) {
             const missing = required.filter(k => body[k] === undefined || typeof body[k] !== 'number' || !Number.isFinite(body[k]));
-            if (missing.length) throw new Error('Parâmetros obrigatórios faltando ou inválidos: ' + missing.join(', '));
+            if (missing.length) throw new ValidationError('Parâmetros obrigatórios faltando ou inválidos: ' + missing.join(', '));
         }
         const result = await usecase.execute(action, body);
         return successResponse(res, result);

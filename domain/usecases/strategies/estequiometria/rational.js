@@ -1,3 +1,4 @@
+const { ValidationError } = require('../../../../utils/calculationHelpers');
 function bigIntAbs(value) {
     return value < 0n ? -value : value;
 }
@@ -30,14 +31,14 @@ function toBigIntValue(input) {
     if (typeof input === 'bigint') return input;
     if (typeof input === 'number') {
         if (!Number.isSafeInteger(input)) {
-            throw new Error(`Número não é um inteiro seguro para aritmética exata: ${input}`);
+            throw new ValidationError(`Número não é um inteiro seguro para aritmética exata: ${input}`);
         }
         return BigInt(input);
     }
     if (typeof input === 'string' && /^-?\d+$/.test(input.trim())) {
         return BigInt(input.trim());
     }
-    throw new Error(`Valor inválido para fração exata: ${input}`);
+    throw new ValidationError(`Valor inválido para fração exata: ${input}`);
 }
 
 /**
@@ -54,7 +55,7 @@ class Fraction {
         let d = toBigIntValue(den);
 
         if (d === 0n) {
-            throw new Error('Denominador de fração não pode ser zero.');
+            throw new ValidationError('Denominador de fração não pode ser zero.');
         }
         if (d < 0n) {
             n = -n;
@@ -76,7 +77,7 @@ class Fraction {
         if (typeof value === 'string' && value.includes('/')) {
             const parts = value.split('/');
             if (parts.length !== 2) {
-                throw new Error(`Fração inválida: ${value}`);
+                throw new ValidationError(`Fração inválida: ${value}`);
             }
             return new Fraction(parts[0], parts[1]);
         }
@@ -107,7 +108,7 @@ class Fraction {
     div(other) {
         const rhs = Fraction.from(other);
         if (rhs.isZero()) {
-            throw new Error('Divisão por zero em aritmética racional.');
+            throw new ValidationError('Divisão por zero em aritmética racional.');
         }
         return new Fraction(this.num * rhs.den, this.den * rhs.num);
     }

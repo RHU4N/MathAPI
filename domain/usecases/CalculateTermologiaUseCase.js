@@ -1,3 +1,4 @@
+const { NotFoundError } = require('../../utils/calculationHelpers');
 const defaultStrategies = require('./strategies/termologia');
 
 class CalculateTermologiaUseCase {
@@ -9,7 +10,7 @@ class CalculateTermologiaUseCase {
         const key = String(action || '').toLowerCase();
         const strategy = Object.hasOwn(this.strategies, key) ? this.strategies[key] : undefined;
         if (!strategy) {
-            throw new Error('Ação de termologia não encontrada');
+            throw new NotFoundError('Ação de termologia não encontrada');
         }
         return strategy(params);
     }

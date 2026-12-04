@@ -1,3 +1,4 @@
+const { NotFoundError } = require('../../utils/calculationHelpers');
 const defaultStrategies = require('./strategies/financeiro');
 
 class CalculateFinanceiroUseCase {
@@ -10,7 +11,7 @@ class CalculateFinanceiroUseCase {
         const key = String(action).toLowerCase();
         const strategy = Object.hasOwn(this.strategies, key) ? this.strategies[key] : undefined;
         if (!strategy) {
-            throw new Error('Ação de financeiro não encontrada');
+            throw new NotFoundError('Ação de financeiro não encontrada');
         }
         const resultado = strategy(params);
         return await this.repository.save({ resultado });

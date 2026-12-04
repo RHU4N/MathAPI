@@ -1,3 +1,4 @@
+const { sendCalculationError } = require('../utils/calculationHelpers');
 const express = require('express');
 const CalculateAnaliseCombUseCase = require('../domain/usecases/CalculateAnaliseCombUseCase');
 const AnaliseCombRepository = require('../infrastructure/repositories/AnaliseCombRepository');
@@ -82,7 +83,7 @@ router.post('/:tipo', async (req, res) => {
         analiseRepository.save({ tipo, params, resultado });
         successResponse(res, { tipo, resultado });
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        return sendCalculationError(res, error);
     }
 });
 

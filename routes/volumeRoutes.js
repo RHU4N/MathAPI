@@ -1,3 +1,4 @@
+const { sendCalculationError } = require('../utils/calculationHelpers');
 const express = require('express');
 const CalculateVolumeUseCase = require('../domain/usecases/CalculateVolumeUseCase');
 const VolumeRepository = require('../infrastructure/repositories/VolumeRepository');
@@ -88,7 +89,7 @@ router.post('/:forma', async (req, res) => {
         volumeRepository.save({ forma, dimensao, volume });
         successResponse(res, { forma, volume });
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        return sendCalculationError(res, error);
     }
 });
 

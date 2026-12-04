@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendCalculationError } = require('../utils/calculationHelpers');
 
 // Factory: createFuncaoRouter({ useCase, repository })
 const CalculateFuncaoUseCase = require('../domain/usecases/CalculateFuncaoUseCase');
@@ -109,20 +110,20 @@ router.post('/:tipo', async (req, res) => {
         // Basic numeric validation depending on type
         const t = String(tipo).toLowerCase();
         if (!['linear', 'quadratica'].includes(t)) {
-            return res.status(400).json({ error: 'Tipo de função não encontrado' });
+            return res.status(404).json({ error: 'Tipo de função não encontrado' });
         }
         if (params.x !== undefined && !Number.isFinite(params.x)) {
-            return res.status(422).json({ error: 'O parâmetro x deve ser um número finito quando informado.' });
+            return res.status(400).json({ error: 'O parâmetro x deve ser um número finito quando informado.' });
         }
         if (t === 'linear') {
             const { a, b } = params;
             if ([a, b].some(v => !Number.isFinite(v))) {
-                return res.status(422).json({ error: 'Parâmetros inválidos para função linear. a e b são obrigatórios e devem ser números. x é opcional (se ausente será resolvido).' });
+                return res.status(400).json({ error: 'Parâmetros inválidos para função linear. a e b são obrigatórios e devem ser números. x é opcional (se ausente será resolvido).' });
             }
         } else if (t === 'quadratica') {
             const { a, b, c } = params;
             if ([a, b, c].some(v => !Number.isFinite(v))) {
-                return res.status(422).json({ error: 'Parâmetros inválidos para função quadrática. a, b e c são obrigatórios e devem ser números. x é opcional (se ausente será resolvido).' });
+                return res.status(400).json({ error: 'Parâmetros inválidos para função quadrática. a, b e c são obrigatórios e devem ser números. x é opcional (se ausente será resolvido).' });
             }
         }
 
@@ -132,11 +133,7 @@ router.post('/:tipo', async (req, res) => {
         }
         successResponse(res, { tipo, resultado });
     } catch (error) {
-        const msg = error && error.message ? String(error.message) : 'Erro interno no servidor';
-        const lower = msg.toLowerCase();
-        const status = (lower.includes('parâmetr') || lower.includes('obrig') || lower.includes('deve')) ? 400 : 500;
-        const responseMsg = status === 500 ? 'Erro interno no servidor' : msg;
-        res.status(status).json({ error: responseMsg });
+        return sendCalculationError(res, error);
     }
 });
 

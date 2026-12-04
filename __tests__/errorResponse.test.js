@@ -18,10 +18,31 @@ describe('US11 — formato único de erro (igual à LoginAPICeos)', () => {
     expect(res.body.error.message).toBe('O intervalo de tempo deve ser diferente de zero.');
   });
 
-  test('422 mantém o status e recebe código próprio', async () => {
+  test('valor não numérico é entrada inválida: 400 VALIDATION_ERROR', async () => {
     const res = await request(app).post('/angulo/seno').send({ valor: 'abc' });
-    expect(res.status).toBe(422);
-    expect(res.body).toEqual(envelope(422, 'UNPROCESSABLE_ENTITY'));
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual(envelope(400, 'VALIDATION_ERROR'));
+  });
+
+  test('tipo de cálculo inexistente: 404 NOT_FOUND', async () => {
+    const res = await request(app).post('/funcao/cubica').send({ a: 1, b: 2 });
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual(envelope(404, 'NOT_FOUND'));
+  });
+
+  test('erro inesperado: 500 sem expor a mensagem interna', async () => {
+    const { mapErrorToResponse } = require('../utils/calculationHelpers');
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    expect(mapErrorToResponse(new TypeError('x.map is not a function'))).toEqual({ status: 500, msg: 'Erro interno no servidor' });
+    // O texto da mensagem não decide o status: só o tipo do erro.
+    expect(mapErrorToResponse(new Error('O valor deve ser positivo')).status).toBe(500);
+    spy.mockRestore();
+  });
+
+  test('mensagem de validação sem palavras-chave continua 400', async () => {
+    const res = await request(app).post('/analise/combinacao').send({ n: 2, k: 5 });
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toBe("O valor de 'k' não pode ser maior que 'n'.");
   });
 
   test('rota inexistente responde 404 em JSON', async () => {

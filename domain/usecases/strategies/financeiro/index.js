@@ -1,3 +1,4 @@
+const { ValidationError } = require('../../../../utils/calculationHelpers');
 module.exports = {
     
     'variacao': ({ p, v } = {}) => {
@@ -7,7 +8,7 @@ module.exports = {
     },
     'variacao-percentual': ({ vi, vf } = {}) => {
         if (vi === 0) {
-            throw new Error('O valor inicial deve ser diferente de zero.');
+            throw new ValidationError('O valor inicial deve ser diferente de zero.');
         }
         const diferenca = vf - vi;
         const value = (diferenca/vi)*100;
