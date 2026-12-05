@@ -18,4 +18,8 @@ module.exports = [
     files: ["__tests__/**/*.js", "**/*.test.js"],
     languageOptions: { globals: { ...globals.jest } },
   },
+  {
+    files: ["cypress/**/*.js"],
+    languageOptions: { globals: { ...globals.mocha, cy: "readonly", Cypress: "readonly", expect: "readonly" } },
+  },
 ];
