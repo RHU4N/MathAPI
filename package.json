@@ -7,7 +7,9 @@
     "dev": "nodemon index.js",
     "test": "jest --runInBand",
     "lint": "eslint .",
-    "test:file": "node run-tests.js"
+    "test:file": "node run-tests.js",
+    "cy:open": "cypress open --e2e",
+    "cy:run": "cypress run --e2e"
   },
   "dependencies": {
     "advanced-calculator": "^1.1.1",
@@ -21,9 +23,36 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "cypress": "^16.5.0",
     "eslint": "^9.39.5",
     "globals": "^16.5.0",
     "jest": "^29.7.0",
     "supertest": "^6.3.4"
+  },
+  "jest": {
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/cypress/"
+    ],
+    "collectCoverageFrom": [
+      "**/*.js",
+      "!**/node_modules/**",
+      "!coverage/**",
+      "!__tests__/**",
+      "!tests/**",
+      "!cypress/**",
+      "!cypress.config.js",
+      "!run-tests.js",
+      "!eslint.config.cjs",
+      "!swagger/swaggerConfig.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 100,
+        "branches": 100,
+        "functions": 100,
+        "lines": 100
+      }
+    }
   }
 }

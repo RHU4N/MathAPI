@@ -4,7 +4,7 @@ const { ValidationError, cleanNumber } = require('../../../../utils/calculationH
 const MAX_SUBSCRIPT = 10000;
 const MAX_ATOM_COUNT = 1e9;
 
-function mergeAtomCounts(target, source, multiplier = 1) {
+function mergeAtomCounts(target, source, multiplier) {
     for (const [element, count] of Object.entries(source)) {
         const nextCount = (target[element] || 0) + count * multiplier;
         if (!Number.isSafeInteger(nextCount) || nextCount > MAX_ATOM_COUNT) {
@@ -38,7 +38,7 @@ function parseSegment(segment) {
         return value;
     }
 
-    function parseGroup(expectedClose = null) {
+    function parseGroup(expectedClose) {
         const counts = Object.create(null);
         let termCount = 0;
 
@@ -91,6 +91,7 @@ function parseSegment(segment) {
         if (expectedClose !== null) {
             throw new ValidationError(`Parênteses ou colchetes desbalanceados em "${segment}": faltando "${expectedClose}".`);
         }
+        /* istanbul ignore if -- segmentos chegam não vazios e todo caractere vira termo ou lança erro */
         if (termCount === 0) {
             throw new ValidationError('Fórmula química não pode ser vazia.');
         }

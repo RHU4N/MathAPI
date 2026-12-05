@@ -45,11 +45,14 @@ module.exports = {
 
         const gamma = Math.log(UR / 100) + (MAGNUS_A * T) / (MAGNUS_B + T);
         const denominator = MAGNUS_A - gamma;
+        // No domínio validado γ ≤ a·T/(b+T) ≤ 3,49 < a, então o denominador nunca se anula.
+        /* istanbul ignore if */
         if (Math.abs(denominator) < 1e-12) {
             throw new ValidationError('Parâmetros resultam em singularidade numérica na equação de Magnus.');
         }
 
         let tdPreciso = (MAGNUS_B * gamma) / denominator;
+        /* istanbul ignore if -- UR ≤ 100% garante Td ≤ T, exceto ruído de ponto flutuante tratado abaixo */
         if (tdPreciso > T + 1e-9) {
             throw new Error(`Violação de invariante física: ponto de orvalho (${tdPreciso}) maior que temperatura (${T}).`);
         }

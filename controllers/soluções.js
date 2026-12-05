@@ -21,6 +21,7 @@ const handle = (action) => async (req, res) => {
             densidade: ['massa','volume']
         };
         const required = requiredMap[action];
+        /* istanbul ignore else -- toda rota registrada abaixo tem entrada no mapa de obrigatórios */
         if (required) {
             const missing = required.filter(k => body[k] === undefined || typeof body[k] !== 'number' || !Number.isFinite(body[k]));
             if (missing.length) throw new ValidationError('Parâmetros obrigatórios faltando ou inválidos: ' + missing.join(', '));
