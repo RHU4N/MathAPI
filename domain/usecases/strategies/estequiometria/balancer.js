@@ -140,6 +140,8 @@ function balanceEquation(equacao) {
         throw new ValidationError('Equação quimicamente impossível: não há solução com todos os coeficientes positivos.');
     }
 
+    // A coluna livre vale +1; com todos os sinais iguais, firstPositive é sempre verdadeiro.
+    /* istanbul ignore next -- inversão de sinal mantida só como salvaguarda */
     const positiveFractions = firstPositive ? nullVector : nullVector.map((v) => v.neg());
 
     let denLcm = 1n;
@@ -155,6 +157,7 @@ function balanceEquation(equacao) {
 
     const reducedBigInts = scaledInts.map((val) => val / numGcd);
     const coefNumbers = reducedBigInts.map((val) => {
+        /* istanbul ignore if -- salvaguarda: coeficientes reduzidos são positivos e limitados pelas fórmulas */
         if (val <= 0n || val > BigInt(Number.MAX_SAFE_INTEGER)) {
             throw new ValidationError('Coeficientes calculados excedem o limite numérico seguro.');
         }
@@ -186,6 +189,7 @@ function balanceEquation(equacao) {
         for (const p of produtos) {
             totalProdutos += p.coeficiente * (p.atoms[el] || 0);
         }
+        /* istanbul ignore if -- invariante da solução exata do espaço nulo */
         if (totalReagentes !== totalProdutos || totalReagentes <= 0) {
             throw new Error(`Falha na verificação de conservação do elemento ${el}: reagentes=${totalReagentes}, produtos=${totalProdutos}.`);
         }

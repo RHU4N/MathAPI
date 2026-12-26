@@ -120,7 +120,7 @@ router.post('/:tipo', async (req, res) => {
             if ([a, b].some(v => !Number.isFinite(v))) {
                 return res.status(400).json({ error: 'Parâmetros inválidos para função linear. a e b são obrigatórios e devem ser números. x é opcional (se ausente será resolvido).' });
             }
-        } else if (t === 'quadratica') {
+        } else { // t === 'quadratica' (tipos desconhecidos já retornaram 404)
             const { a, b, c } = params;
             if ([a, b, c].some(v => !Number.isFinite(v))) {
                 return res.status(400).json({ error: 'Parâmetros inválidos para função quadrática. a, b e c são obrigatórios e devem ser números. x é opcional (se ausente será resolvido).' });

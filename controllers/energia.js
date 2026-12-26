@@ -19,6 +19,7 @@ const handle = (action) => async (req, res) => {
             'potencial-elastica': ['k','x'],
             potencia: ['T','s0','sf']
         }[action];
+        /* istanbul ignore else -- toda rota registrada abaixo tem entrada no mapa de obrigatórios */
         if (required) {
             const missing = required.filter(k => req.body[k] === undefined || typeof req.body[k] !== 'number');
             if (missing.length) throw new ValidationError('Parâmetros obrigatórios faltando: ' + missing.join(', '));

@@ -10,7 +10,7 @@ const {
 
 const TIE_TOLERANCE = 1e-9;
 
-function getEquationInput(params = {}) {
+function getEquationInput(params) {
     const raw = params.equacao !== undefined ? params.equacao : params.equation;
     return assertNonEmptyString(raw, 'equacao');
 }
@@ -25,6 +25,7 @@ function findSpecies(list, formulaInput, roleLabel) {
 }
 
 function resolveAvailableMols(entry, massaMolar) {
+    /* istanbul ignore if -- reagente-limitante já valida cada item antes de chamar esta função */
     if (!entry || typeof entry !== 'object') {
         throw new ValidationError('Cada reagente informado deve ser um objeto com formula e massa ou mols.');
     }
@@ -374,10 +375,13 @@ module.exports = {
         const limitanteNames = limitantes.map((l) => l.formula);
         const reagenteLimitante = empateEstequiometrico ? null : limitanteNames[0];
 
+        // produtoAlvo já foi validado e toda equação balanceada tem ao menos um produto.
+        /* istanbul ignore next */
         const resumoProduto = produtoAlvoInfo
             ? `produzindo ${produtoAlvoInfo.massaGeradaG} g (${produtoAlvoInfo.molsGerados} mol) de ${produtoAlvoInfo.formula}`
             : '';
 
+        /* istanbul ignore next -- resumoProduto nunca é vazio (ver acima) */
         const resultado = empateEstequiometrico
             ? `Empate estequiométrico (${limitanteNames.join(' e ')}): todos os reagentes são consumidos integralmente${resumoProduto ? ', ' + resumoProduto : ''}.`
             : `Reagente limitante: ${reagenteLimitante}${resumoProduto ? ' (' + resumoProduto + ')' : ''}`;

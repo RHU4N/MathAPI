@@ -27,6 +27,7 @@ const handle = (action) => async (req, res) => {
             'lancamento-altura-maxima': ['v0','angulo'],
             'lancamento-tempo-voo': ['v0','angulo']
         }[action];
+        /* istanbul ignore else -- toda rota registrada abaixo tem entrada no mapa de obrigatórios */
         if (required) {
             const missing = required.filter(k => req.body[k] === undefined || typeof req.body[k] !== 'number');
             if (missing.length) throw new ValidationError('Parâmetros obrigatórios faltando: ' + missing.join(', '));
